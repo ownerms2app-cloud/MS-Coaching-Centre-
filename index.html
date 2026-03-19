@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MS² Coaching Centre</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --text-color: #333;
+            --card-bg: #fff;
+            --nav-bg: #fff;
+            --primary-color: #2b3a4a;
+            --accent-color: #d4af37;
+            --border-color: #ddd;
+        }
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #f0f0f0;
+            --card-bg: #1e1e1e;
+            --nav-bg: #1e1e1e;
+            --primary-color: #e0e0e0;
+            --border-color: #333;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+        body { background-color: #ccc; display: flex; justify-content: center; -webkit-user-select: none; user-select: none; }
+        #app-container {
+            width: 100%; max-width: 450px; height: 100vh;
+            background-color: var(--bg-color); color: var(--text-color);
+            position: relative; overflow: hidden; display: flex; flex-direction: column;
+        }
+        #offline-banner { background-color: #ff4c4c; color: white; text-align: center; font-size: 12px; padding: 4px; display: none; z-index: 9999; }
+        
+        /* Login Screen */
+        #login-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #121212; display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .login-box { background: var(--card-bg); padding: 30px; border-radius: 15px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .login-box h2 { margin-bottom: 20px; color: var(--text-color); font-weight: 800; }
+        .login-box input, .login-box select {
+            width: 100%; padding: 14px; margin-bottom: 15px; border: 1px solid var(--border-color);
+            border-radius: 8px; font-size: 16px; background: var(--bg-color); color: var(--text-color);
+        }
+        .login-box button {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #FFDF00, #D4AF37);
+            color: #000; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer;
+        }
+
+        header { display: flex; align-items: center; justify-content: center; padding: 15px; background: var(--nav-bg); position: relative; border-bottom: 1px solid var(--border-color); }
+        .hamburger { position: absolute; left: 15px; font-size: 24px; cursor: pointer; color: var(--text-color);}
+        .logo-container { text-align: center; }
+        .logo-container h1 { font-size: 20px; color: #4b6584; line-height: 1; }
+        .logo-container h1 span { font-size: 10px; display: block; font-weight: normal; }
+
+        #main-content { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 80px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .class-btn { display: flex; align-items: center; justify-content: center; padding: 25px; margin-bottom: 15px; border-radius: 12px; font-size: 28px; font-weight: 500; color: #333; cursor: pointer; position: relative; }
+        .class-btn i { position: absolute; left: 20px; font-size: 30px; }
+        .btn-9th { background: linear-gradient(to right, #a1c4fd, #c2e9fb); }
+        .btn-10th { background: linear-gradient(to right, #ffecd2, #fcb69f); }
+        .btn-11th { background: linear-gradient(to right, #84fab0, #8fd3f4); }
+        .btn-12th { background: linear-gradient(to right, #a18cd1, #fbc2eb); }
+
+        .features-grid { display: flex; justify-content: space-around; margin-top: 50px; }
+        .feature-item { text-align: center; cursor: pointer; }
+        .feature-icon { width: 90px; height: 90px; border-radius: 20px; display: flex; justify-content: center; align-items: center; font-size: 40px; margin-bottom: 10px; color: white; }
+        .calc-icon { background: linear-gradient(135deg, #00f2fe, #4facfe); }
+        .note-icon { background: linear-gradient(135deg, #f6d365, #fda085); }
+
+        .bottom-nav { position: absolute; bottom: 0; width: 100%; background: var(--nav-bg); display: flex; justify-content: space-between; padding: 10px 20px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); border-radius: 20px 20px 0 0; z-index: 100; }
+        .nav-item { text-align: center; color: #a0a0a0; font-size: 12px; cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; }
+        .nav-item.active { color: #2b3a4a; font-weight: bold; }
+        .special-nav-wrapper { position: relative; top: -25px; }
+        .special-nav { background: #2c3e50; color: white; width: 65px; height: 65px; border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .sub-page { position: absolute; top: 0; left: 100%; width: 100%; height: 100%; background: var(--bg-color); z-index: 500; transition: left 0.3s ease; display: flex; flex-direction: column; }
+        .sub-page.open { left: 0; }
+        .sub-header { display: flex; align-items: center; padding: 15px; background: var(--nav-bg); }
+        .sub-header i { font-size: 20px; margin-right: 15px; cursor: pointer; }
+        .sub-content { flex: 1; overflow-y: auto; padding: 15px; }
+
+        /* Calculator Display Fixes */
+        .calc-display { background: var(--card-bg); padding: 15px; text-align: right; border-radius: 10px; margin-bottom: 10px; min-height: 100px; display: flex; flex-direction: column; justify-content: flex-end; }
+        #calc-history-val { font-size: 14px; color: gray; margin-bottom: 5px; min-height: 20px; word-break: break-all; }
+        #calc-res { font-size: 32px; font-weight: bold; overflow: hidden; }
+        .calc-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 10px; }
+        .calc-tab { padding: 10px; flex: 1; text-align: center; cursor: pointer; font-size: 14px; color: gray; }
+        .calc-tab.active { color: var(--primary-color); font-weight: bold; border-bottom: 2px solid var(--primary-color); }
+        .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .calc-keys.scientific { grid-template-columns: repeat(5, 1fr); display: none; }
+        .calc-keys.active { display: grid; }
+        .calc-keys button { padding: 15px 5px; font-size: 16px; border: none; border-radius: 8px; background: var(--card-bg); color: var(--text-color); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .calc-keys button.operator { background: #f0f0f0; color: #d35400; font-weight: bold; }
+        .calc-keys button.equal { background: #d35400; color: white; }
+        .calc-keys button.sci-func { background: #e8e8e8; font-size: 13px; font-weight: bold; color: #2c3e50; }
+
+        /* Sidebar & Settings */
+        #side-drawer { position: absolute; top: 0; left: -280px; width: 280px; height: 100%; background: var(--nav-bg); z-index: 2000; transition: left 0.3s ease; display: flex; flex-direction: column; box-shadow: 2px 0 10px rgba(0,0,0,0.2); }
+        #side-drawer.open { left: 0; }
+        .drawer-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1999; display: none; }
+        .drawer-overlay.open { display: block; }
+        .profile-header { padding: 30px 20px; background: #2b3a4a; color: white; text-align: center; }
+        .drawer-footer { padding: 20px; text-align: center; font-size: 12px; border-top: 1px solid var(--border-color); }
+        .setting-item { background: var(--card-bg); padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .switch { position: relative; display: inline-block; width: 45px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 22px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2b3a4a; }
+        input:checked + .slider:before { transform: translateX(23px); }
+        
+        .noti-card { background: var(--card-bg); padding: 15px; border-radius: 10px; margin-bottom: 10px; position: relative; border-left: 4px solid #4b6584; padding-right: 40px; }
+        .noti-time { font-size: 10px; color: gray; display: block; margin-top: 5px; }
+        .admin-controls, .note-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 10px; }
+        .admin-controls i, .note-controls i { cursor: pointer; font-size: 16px; }
+        .pinned-note { border-left: 4px solid #d4af37 !important; background: rgba(212, 175, 55, 0.05); }
+        .history-item { border-bottom: 1px solid var(--border-color); padding: 10px 0; font-size: 14px; text-align: right; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="app-container">
+    <div id="offline-banner">No Internet Connection !</div>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color:#D4AF37">MS² LOGIN</h2>
+            <input type="text" id="login-name" placeholder="Enter Student Name">
+            <select id="login-class">
+                <option value="" disabled selected>Select Class</option>
+                <option value="9th">9th</option>
+                <option value="10th">10th</option>
+                <option value="11th">11th</option>
+                <option value="12th">12th</option>
+            </select>
+            <button onclick="login()">LOGIN</button>
+        </div>
+    </div>
+
+    <header>
+        <i class="fa-solid fa-bars hamburger" onclick="toggleDrawer()"></i>
+        <div class="logo-container">
+            <h1>MS²<span>Coaching Centre</span></h1>
+        </div>
+    </header>
+
+    <div id="main-content">
+        <div id="tab-notif" class="tab-content active">
+            <div class="class-btn btn-9th" onclick="openClass('9th')"><i class="fa-solid fa-book"></i> 9th</div>
+            <div class="class-btn btn-10th" onclick="openClass('10th')"><i class="fa-solid fa-flask"></i> 10th</div>
+            <div class="class-btn btn-11th" onclick="openClass('11th')"><i class="fa-solid fa-calculator"></i> 11th</div>
+            <div class="class-btn btn-12th" onclick="openClass('12th')"><i class="fa-solid fa-graduation-cap"></i> 12th</div>
+        </div>
+        <div id="tab-special" class="tab-content">
+            <div class="features-grid">
+                <div class="feature-item" onclick="openPage('calculator-page')">
+                    <div class="feature-icon calc-icon"><i class="fa-solid fa-calculator"></i></div>
+                    <span class="lang-text" data-en="Calculator" data-hi="कैलकुलेटर">Calculator</span>
+                </div>
+                <div class="feature-item" onclick="openPage('notepad-page')">
+                    <div class="feature-icon note-icon"><i class="fa-solid fa-note-sticky"></i></div>
+                    <span class="lang-text" data-en="Note Pad" data-hi="नोट पैड">Note Pad</span>
+                </div>
+            </div>
+        </div>
+        <div id="tab-settings" class="tab-content">
+            <div class="setting-item">
+                <span class="lang-text" data-en="App Language" data-hi="ऐप की भाषा">App Language</span>
+                <select id="lang-select" onchange="changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <span class="lang-text" data-en="Dark Mode" data-hi="डार्क मोड">Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <button onclick="deleteAccount()" style="width:100%; background:red; color:white; border:none; padding:15px; border-radius:10px; font-weight:bold; margin-top:20px; cursor:pointer;">Permanently Delete Account</button>
+        </div>
+    </div>
+
+    <div id="class-notif-page" class="sub-page">
+        <div class="sub-header"><i class="fa-solid fa-arrow-left" onclick="closePage('class-notif-page')"></i><h2 id="class-title">Notifications</h2></div>
+        <div class="sub-content">
+            <div id="admin-area" style="display:none; margin-bottom:15px;">
+                <textarea id="admin-msg" style="width:100%; padding:10px; border-radius:8px;" placeholder="Type notification..."></textarea>
+                <button id="publish-btn" onclick="publishNotif()" style="background:#2b3a4a; color:white; padding:10px; border:none; width:100%; border-radius:8px; margin-top:5px;">Publish</button>
+            </div>
+            <div id="notif-list"></div>
+        </div>
+    </div>
+
+    <div id="calculator-page" class="sub-page">
+        <div class="sub-header"><i class="fa-solid fa-arrow-left" onclick="closePage('calculator-page')"></i><h2>Calculator</h2></div>
+        <div class="sub-content">
+            <div class="calc-display">
+                <div id="calc-history-val"></div>
+                <div id="calc-res">0</div>
+            </div>
+            <div class="calc-tabs">
+                <div class="calc-tab active" onclick="switchCalc('basic', this)">Basic</div>
+                <div class="calc-tab" onclick="switchCalc('scientific', this)">Scientific</div>
+                <div class="calc-tab" onclick="switchCalc('history', this)">History</div>
+            </div>
+            <div id="keys-basic" class="calc-keys active">
+                <button class="operator" onclick="cInp('C')">C</button><button class="operator" onclick="cInp('DEL')">⌫</button><button class="operator" onclick="cInp('%')">%</button><button class="operator" onclick="cInp('/')">÷</button>
+                <button onclick="cInp('7')">7</button><button onclick="cInp('8')">8</button><button onclick="cInp('9')">9</button><button class="operator" onclick="cInp('*')">×</button>
+                <button onclick="cInp('4')">4</button><button onclick="cInp('5')">5</button><button onclick="cInp('6')">6</button><button class="operator" onclick="cInp('-')">-</button>
+                <button onclick="cInp('1')">1</button><button onclick="cInp('2')">2</button><button onclick="cInp('3')">3</button><button class="operator" onclick="cInp('+')">+</button>
+                <button onclick="cInp('00')">00</button><button onclick="cInp('0')">0</button><button onclick="cInp('.')">.</button><button class="equal" onclick="cInp('=')">=</button>
+            </div>
+            <div id="keys-scientific" class="calc-keys scientific">
+                <button class="sci-func" onclick="cSci('sin')">sin</button><button class="sci-func" onclick="cSci('cos')">cos</button><button class="sci-func" onclick="cSci('tan')">tan</button><button class="sci-func" onclick="cInp('Math.PI')">π</button><button class="sci-func" onclick="cInp('Math.E')">e</button>
+                <button class="sci-func" onclick="cSci('log')">log</button><button class="sci-func" onclick="cSci('ln')">ln</button><button class="sci-func" onclick="cSci('sqrt')">√</button><button class="sci-func" onclick="cInp('**')">^</button><button class="sci-func" onclick="cSci('fact')">!</button>
+                <button class="sci-func" onclick="cInp('(')">(</button><button class="sci-func" onclick="cInp(')')">)</button><button class="sci-func" onclick="cSci('inv')">1/x</button><button class="sci-func" id="deg-btn" onclick="toggleDeg()">DEG</button><button class="sci-func" onclick="cInp('Math.abs')">abs</button>
+            </div>
+            <div id="keys-history" style="display:none; max-height: 300px; overflow-y: auto;">
+                <button onclick="clearCalcHistory()" style="width:100%; padding:8px; background:red; color:white; border:none; border-radius:5px; margin-bottom:10px;">Clear History</button>
+                <div id="history-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notepad-page" class="sub-page">
+        <div class="sub-header"><i class="fa-solid fa-arrow-left" onclick="closePage('notepad-page')"></i><h2>Note Pad</h2></div>
+        <div class="sub-content">
+            <button onclick="openNoteEditor()" style="width:100%; padding:15px; background:#4caf50; color:white; border:none; border-radius:10px; font-weight:bold; margin-bottom:15px;">Add Note+</button>
+            <div id="notes-list"></div>
+        </div>
+    </div>
+
+    <div id="add-note-page" class="sub-page">
+        <div class="sub-header"><i class="fa-solid fa-arrow-left" onclick="closePage('add-note-page')"></i><h2 id="note-editor-title">Write Note</h2></div>
+        <div class="sub-content">
+            <textarea id="note-text" style="width:100%; height:200px; padding:10px; border-radius:8px;" placeholder="Enter text..."></textarea>
+            <button id="note-save-btn" onclick="saveNote()" style="width:100%; padding:15px; background:#4caf50; color:white; border:none; border-radius:10px; margin-top:10px;">Save Note</button>
+        </div>
+    </div>
+
+    <div id="privacy-page" class="sub-page">
+        <div class="sub-header"><i class="fa-solid fa-arrow-left" onclick="closePage('privacy-page')"></i><h2>Privacy Policy</h2></div>
+        <div class="sub-content" style="text-align: justify; font-size: 13px; line-height: 1.8; padding-bottom: 50px;">
+            <h3 style="text-align: center; color: var(--primary-color);">Detailed Privacy Policy</h3>
+            <p style="text-align: center;"><strong>Version: 11.09.20</strong></p>
+            <br>
+            <p><strong>1. Introduction and Scope</strong><br>Welcome to MS² Coaching Centre ("we," "our," or "us"). This Privacy Policy is designed to inform you, the user, regarding our practices with the collection, use, and disclosure of personal information if anyone decided to use our Service. By using the MS² Coaching Centre mobile application, you consent to the data practices described in this statement.</p>
+            <br>
+            <p><strong>2. Information Collection and Local Storage</strong><br>The Application requires certain basic information to provide a personalized educational experience. This includes your name and your academic class (9th, 10th, 11th, or 12th). <br><br><strong>Crucial Notice:</strong> We do not use centralized cloud servers to store your personal "Student Profile" or "Notepad" data. All information you enter—including your login credentials, saved notes, and local settings—is stored strictly within the private storage of your mobile device.</p>
+            <br>
+            <p><strong>3. Use of Information</strong><br>The information collected is used in the following ways:
+            <ul>
+                <li>To identify you within the application interface.</li>
+                <li>To filter and display notifications specific to your selected academic class.</li>
+                <li>To maintain your preferences such as Dark Mode and Language selection.</li>
+                <li>To provide utility features like the Notepad, where entries are timestamped for your reference.</li>
+            </ul></p>
+            <br>
+            <p><strong>4. Security Protocols and Anti-Piracy</strong><br>We value your trust in providing us your information, thus we are striving to use commercially acceptable means of protecting it. <br><br><strong>Screen Capture Block:</strong> The Application implements security flags to prevent the taking of screenshots or screen recordings within the app environment to protect intellectual property. <br><br><strong>Copy-Paste Restriction:</strong> To prevent unauthorized distribution of academic content, the application disables text selection and copying functions throughout the interface.</p>
+            <br>
+            <p><strong>5. Third-Party Services and Links</strong><br>Our application may contain links to external sites or services. If you click on a third-party link, you will be directed to that site. Note that these external sites are not operated by us. Therefore, we strongly advise you to review the Privacy Policy of these websites.</p>
+            <br>
+            <p><strong>6. Children’s Privacy</strong><br>These Services do not address anyone under the age of 13. We do not knowingly collect personally identifiable information from children under 13.</p>
+            <br>
+            <p><strong>7. Admin and Notification Management</strong><br>Authorized Administrative accounts hold the sole privilege for publishing, managing, and deleting notifications. All notifications are timestamped to provide transparency regarding when academic updates were issued. Students are unable to modify or delete these notifications, ensuring a consistent flow of information.</p>
+            <br>
+            <p><strong>8. Permanent Data Deletion</strong><br>The Application provides a "Permanently Delete Account" feature. Activating this feature will trigger a complete wipe of the application's local database on your device. This includes your name, class history, saved notes, and all local configurations. Once this process is completed, the data cannot be recovered.</p>
+            <br>
+            <p><strong>9. Connectivity and Internet Access</strong><br>The application requires an active internet connection to receive real-time updates and notifications. If the internet connection is lost, a "No Internet Connection" banner will appear.</p>
+            <br>
+            <p><strong>10. Changes to This Privacy Policy</strong><br>We may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. These changes are effective immediately after they are posted on this page.</p>
+            <br>
+            <p><strong>11. Contact Information</strong><br>If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact the MS² Coaching Centre Administrative Office. By continuing to use this app, you acknowledge that you have read and understood this policy and agree to its terms.</p>
+            <br>
+            <p style="text-align: center; font-weight: bold; border-top: 1px solid #ddd; padding-top: 10px;">End of Privacy Policy</p>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="swTab('notif', this)"><i class="fa-regular fa-bell"></i><span>Notifications</span></div>
+        <div class="nav-item special-nav-wrapper" onclick="swTab('special', this)"><div class="special-nav"><i class="fa-solid fa-star"></i><span style="font-size:9px">Features</span></div></div>
+        <div class="nav-item" onclick="swTab('settings', this)"><i class="fa-solid fa-gear"></i><span>Settings</span></div>
+    </div>
+
+    <div class="drawer-overlay" onclick="toggleDrawer()"></div>
+    <div id="side-drawer">
+        <div class="profile-header">
+            <i class="fa-solid fa-circle-user" style="font-size:50px"></i>
+            <h3 id="p-name">Student Name</h3>
+            <p id="p-class">Class</p>
+        </div>
+        <div style="padding:20px; flex:1">
+            <input type="text" id="up-name" style="width:100%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #ddd;">
+            <select id="up-class" style="width:100%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #ddd;">
+                <option value="9th">9th</option><option value="10th">10th</option><option value="11th">11th</option><option value="12th">12th</option>
+            </select>
+            <button onclick="upProf()" style="width:100%; padding:10px; background:#4a90e2; color:white; border:none; border-radius:5px;">Save Changes</button>
+        </div>
+        <div class="drawer-footer">
+            <p>App Version 11.09.20</p>
+            <a onclick="openPage('privacy-page'); toggleDrawer()" style="color:#4a90e2; cursor:pointer; display:block; margin:5px 0;">Privacy Policy</a>
+            <p>Made with ♥️ India</p>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCSx0pYmmrRpYW9T2OTRnH6sjDZaNXABVU",
+    authDomain: "ms2-coaching-c1f6e.firebaseapp.com",
+    databaseURL: "https://ms2-coaching-c1f6e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "ms2-coaching-c1f6e",
+    storageBucket: "ms2-coaching-c1f6e.firebasestorage.app",
+    messagingSenderId: "621470413049",
+    appId: "1:621470413049:web:074346c6aa354b97f23228",
+    measurementId: "G-DKJ91H1390"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Expose Realtime functions to the global window object so your existing HTML buttons work
+  window.fbPushNotif = (cls, msg) => {
+      push(ref(db, 'notifications'), { cls: cls, msg: msg, time: new Date().toLocaleString(), timestamp: Date.now() });
+  };
+  
+  window.fbUpdateNotif = (id, msg) => {
+      update(ref(db, 'notifications/' + id), { msg: msg, time: new Date().toLocaleString() });
+  };
+  
+  window.fbDeleteNotif = (id) => {
+      remove(ref(db, 'notifications/' + id));
+  };
+
+  // Listen for realtime updates and sync to the UI
+  onValue(ref(db, 'notifications'), (snapshot) => {
+      const data = snapshot.val();
+      window.firebaseNotifications = [];
+      if(data) {
+          for(let key in data) {
+              window.firebaseNotifications.push({ id: key, ...data[key] });
+          }
+      }
+      // Sort by timestamp if available
+      window.firebaseNotifications.sort((a,b) => (a.timestamp || 0) - (b.timestamp || 0));
+      
+      // Auto refresh UI if notifications page is open
+      if(typeof window.rendNotif === 'function') {
+          window.rendNotif();
+      }
+  });
+</script>
+
+<script>
+    let user = JSON.parse(localStorage.getItem('ms2_u'));
+    let isAdmin = false, curCls = '', exp = '', editId = null, noteEditId = null, isDeg = true;
+    window.firebaseNotifications = []; // For storing fetched Firebase data
+
+    window.onload = () => {
+        if(user) { document.getElementById('login-screen').style.display = 'none'; setup(); }
+        chkNet(); applyT();
+    };
+
+    function chkNet() {
+        const b = document.getElementById('offline-banner');
+        window.addEventListener('offline', () => b.style.display = 'block');
+        window.addEventListener('online', () => b.style.display = 'none');
+        if(!navigator.onLine) b.style.display = 'block';
+    }
+
+    function login() {
+        const n = document.getElementById('login-name').value.trim();
+        const c = document.getElementById('login-class').value;
+        if(!n || !c) { alert("Please fill Name and Class!"); return; }
+        user = { name: n, class: c };
+        localStorage.setItem('ms2_u', JSON.stringify(user));
+        document.getElementById('login-screen').style.display = 'none';
+        setup();
+    }
+
+    function setup() {
+        isAdmin = (user.name === 'owner.MS².app');
+        document.getElementById('p-name').innerText = user.name;
+        document.getElementById('p-class').innerText = user.class + " Class";
+        document.getElementById('up-name').value = user.name;
+        document.getElementById('up-class').value = user.class;
+    }
+
+    function swTab(t, el) {
+        document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+        document.getElementById('tab-' + t).classList.add('active');
+        el.classList.add('active');
+        if(t === 'special') rendNotes();
+    }
+
+    function toggleDrawer() {
+        document.getElementById('side-drawer').classList.toggle('open');
+        document.querySelector('.drawer-overlay').classList.toggle('open');
+    }
+
+    function upProf() {
+        user.name = document.getElementById('up-name').value.trim();
+        user.class = document.getElementById('up-class').value;
+        localStorage.setItem('ms2_u', JSON.stringify(user));
+        setup(); toggleDrawer(); alert("Saved!");
+    }
+
+    function openPage(p) { document.getElementById(p).classList.add('open'); }
+    function closePage(p) { document.getElementById(p).classList.remove('open'); }
+
+    /* NOTIF (UPDATED TO USE FIREBASE REALTIME DATABASE) */
+    function openClass(c) {
+        curCls = c; document.getElementById('class-title').innerText = c + " Notifications";
+        document.getElementById('admin-area').style.display = isAdmin ? 'block' : 'none';
+        rendNotif(); openPage('class-notif-page');
+    }
+
+    // Attach function to window so the HTML can reach it easily
+    window.publishNotif = function() {
+        const m = document.getElementById('admin-msg').value.trim();
+        if(!m) return;
+        
+        if (editId) { 
+            if(window.fbUpdateNotif) window.fbUpdateNotif(editId, m);
+            editId = null; 
+            document.getElementById('publish-btn').innerText = "Publish"; 
+        } else { 
+            if(window.fbPushNotif) window.fbPushNotif(curCls, m);
+        }
+        document.getElementById('admin-msg').value = ''; 
+    }
+
+    window.rendNotif = function() {
+        const l = document.getElementById('notif-list'); 
+        if(!l) return;
+        l.innerHTML = '';
+        // Filtering realtime data by class instead of localStorage
+        let ns = (window.firebaseNotifications || []).filter(x => x.cls === curCls).reverse();
+        
+        ns.forEach(n => {
+            const d = document.createElement('div'); d.className = 'noti-card';
+            d.innerHTML = `<p>${n.msg}</p><span class="noti-time">Published: ${n.time}</span>`;
+            if(isAdmin) {
+                const ctrl = document.createElement('div'); ctrl.className = 'admin-controls';
+                // Note: n.id is a string in Firebase, so quotes are required
+                ctrl.innerHTML = `<i class="fa-solid fa-pen-to-square" onclick="editNotif('${n.id}', '${n.msg.replace(/'/g, "\\'")}')"></i><i class="fa-solid fa-trash" style="color:red" onclick="delNotif('${n.id}')"></i>`;
+                d.appendChild(ctrl);
+            }
+            l.appendChild(d);
+        });
+    }
+
+    window.editNotif = function(id, msg) { editId = id; document.getElementById('admin-msg').value = msg; document.getElementById('publish-btn').innerText = "Update"; }
+    window.delNotif = function(id) { if(confirm("Delete?")) { if(window.fbDeleteNotif) window.fbDeleteNotif(id); } }
+
+    /* CALCULATOR (UNCHANGED) */
+    function switchCalc(type, el) {
+        document.querySelectorAll('.calc-tab').forEach(x => x.classList.remove('active')); el.classList.add('active');
+        document.getElementById('keys-basic').style.display = (type === 'basic') ? 'grid' : 'none';
+        document.getElementById('keys-scientific').style.display = (type === 'scientific') ? 'grid' : 'none';
+        document.getElementById('keys-history').style.display = (type === 'history') ? 'block' : 'none';
+        if(type === 'history') rendCalcHistory();
+    }
+    function toggleDeg() { isDeg = !isDeg; document.getElementById('deg-btn').innerText = isDeg ? 'DEG' : 'RAD'; }
+    function cInp(v) {
+        const d = document.getElementById('calc-res');
+        if(v === 'C') { exp = ''; document.getElementById('calc-history-val').innerText = ''; }
+        else if(v === 'DEL') exp = exp.slice(0, -1);
+        else if(v === '=') { 
+            try { 
+                let f = exp.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+                let res = eval(f); saveCalcHistory(exp, res);
+                document.getElementById('calc-history-val').innerText = exp + " ="; exp = res.toString(); 
+            } catch { exp = 'Error'; } 
+        } else exp += v;
+        d.innerText = exp || '0';
+    }
+    function cSci(func) {
+        try {
+            let val = parseFloat(exp) || 0; let result; let angle = isDeg ? (val * Math.PI / 180) : val;
+            if(func === 'sin') result = Math.sin(angle);
+            else if(func === 'cos') result = Math.cos(angle);
+            else if(func === 'tan') result = Math.tan(angle);
+            else if(func === 'log') result = Math.log10(val);
+            else if(func === 'ln') result = Math.log(val);
+            else if(func === 'sqrt') result = Math.sqrt(val);
+            else if(func === 'inv') result = 1/val;
+            else if(func === 'fact') { result = 1; for(let i=2; i<=val; i++) result *= i; }
+            saveCalcHistory(`${func}(${val})`, result); exp = result.toString();
+            document.getElementById('calc-res').innerText = exp;
+        } catch { exp = 'Error'; }
+    }
+    function saveCalcHistory(e, r) { let h = JSON.parse(localStorage.getItem('ms2_calc_h')) || []; h.unshift({ e, r }); localStorage.setItem('ms2_calc_h', JSON.stringify(h.slice(0, 15))); }
+    function rendCalcHistory() {
+        const l = document.getElementById('history-content'); l.innerHTML = '';
+        let h = JSON.parse(localStorage.getItem('ms2_calc_h')) || [];
+        h.forEach(i => { l.innerHTML += `<div class="history-item"><span style="color:gray">${i.e} =</span><br><b>${i.r}</b></div>`; });
+    }
+    function clearCalcHistory() { localStorage.removeItem('ms2_calc_h'); rendCalcHistory(); }
+
+    /* NOTEPAD (UNCHANGED) */
+    function openNoteEditor(id = null, txt = '') { noteEditId = id; document.getElementById('note-text').value = txt; openPage('add-note-page'); }
+    function saveNote() {
+        const t = document.getElementById('note-text').value.trim(); if(!t) return;
+        let nts = JSON.parse(localStorage.getItem('ms2_nts')) || [];
+        if (noteEditId) nts = nts.map(n => n.id === noteEditId ? { ...n, txt: t, time: new Date().toLocaleString() } : n);
+        else nts.push({ id: Date.now(), txt: t, time: new Date().toLocaleString(), pinned: false });
+        localStorage.setItem('ms2_nts', JSON.stringify(nts)); closePage('add-note-page'); rendNotes();
+    }
+    function togglePin(id) { let nts = JSON.parse(localStorage.getItem('ms2_nts')); nts = nts.map(n => n.id === id ? { ...n, pinned: !n.pinned } : n); localStorage.setItem('ms2_nts', JSON.stringify(nts)); rendNotes(); }
+    function rendNotes() {
+        const l = document.getElementById('notes-list'); l.innerHTML = '';
+        let nts = JSON.parse(localStorage.getItem('ms2_nts')) || [];
+        nts.sort((a, b) => (b.pinned - a.pinned) || (b.id - a.id));
+        nts.forEach(n => {
+            const d = document.createElement('div'); d.className = 'noti-card' + (n.pinned ? ' pinned-note' : '');
+            d.innerHTML = `<p>${n.txt}</p><span class="noti-time">Saved: ${n.time}</span><div class="note-controls"><i class="fa-solid fa-thumbtack" style="color:${n.pinned ? '#d4af37' : '#ccc'}" onclick="togglePin(${n.id})"></i><i class="fa-solid fa-pen-to-square" onclick="openNoteEditor(${n.id}, '${n.txt.replace(/'/g, "\\'")}')"></i><i class="fa-solid fa-trash" style="color:red" onclick="delN(${n.id})"></i></div>`;
+            l.appendChild(d);
+        });
+    }
+    function delN(id) { if(confirm("Delete note?")) { let nts = JSON.parse(localStorage.getItem('ms2_nts')).filter(x => x.id !== id); localStorage.setItem('ms2_nts', JSON.stringify(nts)); rendNotes(); } }
+
+    /* SETTINGS & THEME (UNCHANGED) */
+    function applyT() {
+        const d = localStorage.getItem('ms2_d') === '1'; document.getElementById('theme-toggle').checked = d;
+        if(d) document.body.setAttribute('data-theme', 'dark'); else document.body.removeAttribute('data-theme');
+    }
+    function toggleTheme() { localStorage.setItem('ms2_d', document.getElementById('theme-toggle').checked ? '1' : '0'); applyT(); }
+    function changeLanguage() { const l = document.getElementById('lang-select').value; document.querySelectorAll('.lang-text').forEach(x => x.innerText = x.getAttribute('data-' + l)); }
+
+    /* POWERFUL DELETE ACCOUNT FUNCTION */
+    function deleteAccount() {
+        if(confirm("DANGER: This will permanently delete your Name, Class, and all Saved Notes from this device. Are you sure?")) {
+            localStorage.removeItem('ms2_u');
+            localStorage.removeItem('ms2_nts');
+            localStorage.removeItem('ms2_calc_h');
+            localStorage.removeItem('ms2_d');
+            localStorage.removeItem('ms2_ns');
+            localStorage.clear();
+            sessionStorage.clear();
+            alert("Account data successfully wiped.");
+            window.location.replace(window.location.href);
+            window.location.reload(true); 
+        }
+    }
+</script>
+</body>
+</html>
